@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12001f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roleta da Bebida">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roleta da Bebida</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Segoe UI",Arial,sans-serif;
+}
+
+body{
+min-height:100vh;
+background:
+radial-gradient(circle at top left,#6d28d9,transparent 30%),
+radial-gradient(circle at top right,#0891b2,transparent 30%),
+linear-gradient(135deg,#030014,#12001f,#020617);
+color:#fff;
+overflow-x:hidden;
+}
+
+header{
+text-align:center;
+padding:35px 20px 15px;
+}
+
+header h1{
+font-size:clamp(2.4rem,6vw,5rem);
+background:linear-gradient(90deg,#a855f7,#22d3ee,#f97316,#facc15);
+-webkit-background-clip:text;
+color:transparent;
+text-shadow:0 0 35px #8b5cf6;
+}
+
+header p{
+margin-top:10px;
+color:#ddd;
+font-size:1.05rem;
+}
+
+main{
+width:min(1280px,94%);
+margin:25px auto;
+display:grid;
+grid-template-columns:1fr 1.35fr 1fr;
+gap:22px;
+align-items:start;
+}
+
+.card{
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.16);
+border-radius:26px;
+padding:22px;
+backdrop-filter:blur(18px);
+box-shadow:0 0 35px rgba(139,92,246,.25);
+}
+
+h2{
+margin-bottom:15px;
+font-size:1.35rem;
+}
+
+.input-area{
+display:flex;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:14px;
+border-radius:14px;
+border:none;
+outline:none;
+background:rgba(255,255,255,.12);
+color:#fff;
+font-size:1rem;
+}
+
+input::placeholder{
+color:#aaa;
+}
+
+button{
+border:none;
+cursor:pointer;
+border-radius:14px;
+padding:14px 18px;
+font-weight:800;
+color:#fff;
+background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+box-shadow:0 0 18px rgba(34,211,238,.45);
+transition:.25s;
+}
+
+button:hover{
+transform:translateY(-3px) scale(1.03);
+box-shadow:0 0 30px rgba(249,115,22,.65);
+}
+
+.danger{
+background:linear-gradient(135deg,#ef4444,#f97316);
+padding:8px 12px;
+font-size:.85rem;
+}
+
+.small-btn{
+padding:10px 12px;
+font-size:.9rem;
+}
+
+.name-list,
+.history-list,
+.ranking-list{
+display:flex;
+flex-direction:column;
+gap:10px;
+max-height:310px;
+overflow-y:auto;
+}
+
+.name-item,
+.history-item,
+.ranking-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:rgba(255,255,255,.1);
+padding:12px 14px;
+border-radius:14px;
+animation:fadeIn .35s ease;
+}
+
+.empty{
+text-align:center;
+color:#aaa;
+padding:15px;
+}
+
+.options{
+margin-top:18px;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.toggle{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+background:rgba(255,255,255,.09);
+padding:12px 14px;
+border-radius:14px;
+}
+
+.toggle input{
+width:22px;
+height:22px;
+flex:unset;
+}
+
+.wheel-section{
+text-align:center;
+}
+
+.wheel-wrapper{
+width:min(450px,88vw);
+height:min(450px,88vw);
+margin:0 auto 22px;
+position:relative;
+border-radius:50%;
+perspective:1000px;
+filter:drop-shadow(0 0 35px rgba(168,85,247,.9));
+}
+
+.wheel-3d{
+width:100%;
+height:100%;
+border-radius:50%;
+transform:rotateX(8deg);
+animation:neonPulse 2s infinite alternate;
+}
+
+canvas{
+width:100%;
+height:100%;
+border-radius:50%;
+border:10px solid rgba(255,255,255,.22);
+background:#111;
+}
+
+.pointer{
+position:absolute;
+top:-8px;
+left:50%;
+transform:translateX(-50%);
+z-index:5;
+width:0;
+height:0;
+border-left:24px solid transparent;
+border-right:24px solid transparent;
+border-top:48px solid #f97316;
+filter:drop-shadow(0 0 14px #f97316);
+}
+
+.center{
+position:absolute;
+inset:50%;
+transform:translate(-50%,-50%);
+width:94px;
+height:94px;
+border-radius:50%;
+background:radial-gradient(circle,#fff,#8b5cf6);
+box-shadow:0 0 35px white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:2.1rem;
+z-index:4;
+}
+
+.spin-btn{
+width:100%;
+max-width:330px;
+font-size:1.12rem;
+background:linear-gradient(135deg,#f97316,#a855f7,#22d3ee);
+}
+
+.result{
+margin-top:18px;
+padding:22px;
+border-radius:22px;
+min-height:160px;
+background:linear-gradient(135deg,rgba(249,115,22,.25),rgba(139,92,246,.25));
+border:1px solid rgba(255,255,255,.18);
+}
+
+.winner{
+font-size:2.2rem;
+font-weight:900;
+margin:8px 0;
+color:#fff;
+text-shadow:0 0 22px #22d3ee;
+}
+
+.drink{
+font-size:2rem;
+color:#facc15;
+text-shadow:0 0 18px #facc15;
+}
+
+.bottle{
+font-size:4rem;
+animation:bottlePop .8s ease;
+}
+
+.event-card{
+width:min(340px,90%);
+height:230px;
+margin:25px auto 0;
+position:relative;
+transform-style:preserve-3d;
+transition:1s;
+}
+
+.event-card.hidden{
+display:none;
+}
+
+.event-card.flip{
+transform:rotateY(180deg);
+}
+
+.event-front,
+.event-back{
+position:absolute;
+width:100%;
+height:100%;
+border-radius:25px;
+backface-visibility:hidden;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+font-weight:bold;
+box-shadow:0 0 35px rgba(255,255,255,.28);
+border:1px solid rgba(255,255,255,.2);
+}
+
+.event-front{
+background:linear-gradient(135deg,#7c3aed,#4f46e5,#111827);
+font-size:5rem;
+}
+
+.event-back{
+transform:rotateY(180deg);
+color:white;
+padding:18px;
+text-align:center;
+}
+
+.event-back .card-icon{
+font-size:3rem;
+}
+
+.event-back h2{
+font-size:1.8rem;
+margin:10px 0;
+}
+
+.event-back p{
+font-size:1.15rem;
+}
+
+.stats-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:12px;
+}
+
+.stat{
+background:rgba(255,255,255,.09);
+border-radius:14px;
+padding:12px;
+text-align:center;
+}
+
+.stat strong{
+display:block;
+font-size:1.4rem;
+color:#facc15;
+}
+
+.footer-note{
+text-align:center;
+color:#bbb;
+font-size:.85rem;
+padding:20px;
+}
+
+.confetti,
+.firework{
+position:fixed;
+z-index:999;
+pointer-events:none;
+}
+
+.confetti{
+top:-20px;
+width:10px;
+height:10px;
+animation:fall 3s linear forwards;
+}
+
+.firework{
+width:7px;
+height:7px;
+border-radius:50%;
+animation:explode 900ms ease-out forwards;
+}
+
+.screen-shake{
+animation:shake .35s ease;
+}
+
+@keyframes shake{
+0%{transform:translate(0,0)}
+25%{transform:translate(6px,-5px)}
+50%{transform:translate(-6px,5px)}
+75%{transform:translate(5px,5px)}
+100%{transform:translate(0,0)}
+}
+
+@keyframes explode{
+to{
+transform:translate(var(--x),var(--y)) scale(.2);
+opacity:0;
+}
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(720deg);
+opacity:0;
+}
+}
+
+@keyframes neonPulse{
+from{filter:drop-shadow(0 0 16px #8b5cf6)}
+to{filter:drop-shadow(0 0 34px #22d3ee)}
+}
+
+@keyframes bottlePop{
+0%{transform:scale(.2) rotate(-20deg);opacity:0}
+70%{transform:scale(1.2) rotate(8deg);opacity:1}
+100%{transform:scale(1) rotate(0)}
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:980px){
+main{
+grid-template-columns:1fr;
+}
+.wheel-section{
+order:-1;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Roleta da Bebida</h1>
+<p>Adicione os nomes, gire a roleta e descubra quem foi escolhido para a rodada.</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2> Participantes</h2>
+
+<div class="input-area">
+<input id="nameInput" placeholder="Digite um nome...">
+<button onclick="addName()">Adicionar</button>
+</div>
+
+<br>
+
+<div id="nameList" class="name-list">
+<p class="empty">Nenhum participante ainda.</p>
+</div>
+
+<div class="options">
+<div class="toggle">
+<span> Remover quem já bebeu</span>
+<input type="checkbox" id="removeAfterDrink">
+</div>
+
+<div class="toggle">
+<span> Rodada infinita</span>
+<input type="checkbox" id="infiniteMode">
+</div>
+
+<button class="small-btn danger" onclick="resetGame()">Resetar jogo</button>
+</div>
+</section>
+
+<section class="card wheel-section">
+<div class="wheel-wrapper">
+<div class="pointer"></div>
+
+<div class="wheel-3d">
+<canvas id="wheelCanvas" width="600" height="600"></canvas>
+</div>
+
+<div class="center"></div>
+</div>
+
+<button class="spin-btn" onclick="spinWheel()"> Girar Roleta</button>
+
+<div class="result" id="result">
+<h2>Resultado</h2>
+<p>Aguardando o primeiro giro...</p>
+</div>
+
+<div id="eventCard" class="event-card hidden">
+<div class="event-front"></div>
+<div class="event-back" id="eventBack">
+<div class="card-icon" id="cardIcon"></div>
+<h2 id="cardTitle"></h2>
+<p id="cardText"></p>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2> Ranking</h2>
+<div id="rankingList" class="ranking-list">
+<p class="empty">Nenhum ranking ainda.</p>
+</div>
+
+<br>
+
+<h2> Estatísticas</h2>
+<div class="stats-grid">
+<div class="stat">
+<strong id="totalRounds">0</strong>
+Rodadas
+</div>
+<div class="stat">
+<strong id="topPerson">-</strong>
+Mais sorteado
+</div>
+<div class="stat">
+<strong id="topDrink">-</strong>
+Bebida top
+</div>
+<div class="stat">
+<strong id="lastCard">-</strong>
+Última carta
+</div>
+</div>
+
+<br>
+
+<h2> Histórico</h2>
+<div id="historyList" class="history-list">
+<p class="empty">Nenhum sorteio realizado.</p>
+</div>
+</section>
+
+</main>
+
+<p class="footer-note">Beba com responsabilidade. Site criado apenas para entretenimento.</p>
+
+<script>
+const canvas=document.getElementById("wheelCanvas");
+const ctx=canvas.getContext("2d");
+
+const nameInput=document.getElementById("nameInput");
+const nameList=document.getElementById("nameList");
+const historyList=document.getElementById("historyList");
+const rankingList=document.getElementById("rankingList");
+const result=document.getElementById("result");
+
+const removeAfterDrink=document.getElementById("removeAfterDrink");
+const infiniteMode=document.getElementById("infiniteMode");
+
+const totalRoundsEl=document.getElementById("totalRounds");
+const topPersonEl=document.getElementById("topPerson");
+const topDrinkEl=document.getElementById("topDrink");
+const lastCardEl=document.getElementById("lastCard");
+
+let names=[];
+let history=[];
+let ranking={};
+let drinkStats={};
+let totalRounds=0;
+let currentRotation=0;
+let spinning=false;
+
+const drinks=[
+"Askov",
+"Velho Barreiro"
+];
+
+const eventCards=[
+{
+color:"#9333EA",
+icon:"🟣",
+title:"Carta Roxa",
+text:"Beba o dobro.",
+action:"double"
+},
+{
+color:"#22C55E",
+icon:"🟢",
+title:"Carta Verde",
+text:"Você escapou!",
+action:"escape"
+},
+{
+color:"#F97316",
+icon:"🟠",
+title:"Carta Laranja",
+text:"Escolha quem bebe.",
+action:"choose"
+},
+{
+color:"#EF4444",
+icon:"🔴",
+title:"Carta Vermelha",
+text:"Todo mundo bebe!",
+action:"everyone"
+},
+{
+color:"#111827",
+icon:"⚫",
+title:"Carta Preta",
+text:"Você e a pessoa à sua direita bebem.",
+action:"right"
+},
+{
+color:"#FACC15",
+icon:"🟡",
+title:"Carta Dourada",
+text:"Distribua duas doses para quem quiser.",
+action:"gift"
+},
+{
+color:"#2563EB",
+icon:"🔵",
+title:"Carta Azul",
+text:"Troque sua bebida com alguém.",
+action:"swap"
+},
+{
+color:"#A855F7",
+icon:"",
+title:"Carta Coringa",
+text:"Gire a roleta novamente.",
+action:"spinAgain"
+},
+{
+color:"#F59E0B",
+icon:"",
+title:"Carta do Rei",
+text:"Todos brindam e bebem juntos.",
+action:"king"
+},
+
+{
+color:"#EC4899",
+icon:"",
+title:"Carta da Amizade",
+text:"Escolha um parceiro para beber junto.",
+action:"friend"
+}
+];
+
+const colors=[
+"#8b5cf6",
+"#06b6d4",
+"#f97316",
+"#22c55e",
+"#ec4899",
+"#facc15",
+"#3b82f6",
+"#ef4444",
+"#14b8a6",
+"#a855f7"
+];
+
+function addName(){
+const name=nameInput.value.trim();
+
+if(!name){
+alert("Digite um nome.");
+return;
+}
+
+names.push(name);
+
+if(!ranking[name]){
+ranking[name]=0;
+}
+
+nameInput.value="";
+updateNameList();
+updateRanking();
+updateStats();
+drawWheel();
+saveGame();
+}
+
+nameInput.addEventListener("keydown",e=>{
+if(e.key==="Enter"){
+addName();
+}
+});
+
+function removeName(index){
+names.splice(index,1);
+updateNameList();
+drawWheel();
+saveGame();
+}
+
+function updateNameList(){
+nameList.innerHTML="";
+
+if(names.length===0){
+nameList.innerHTML=`<p class="empty">Nenhum participante ainda.</p>`;
+return;
+}
+
+names.forEach((name,index)=>{
+const item=document.createElement("div");
+item.className="name-item";
+
+item.innerHTML=`
+<span>${name}</span>
+<button class="danger" onclick="removeName(${index})">Remover</button>
+`;
+
+nameList.appendChild(item);
+});
+}
+
+function drawWheel(){
+const cx=canvas.width/2;
+const cy=canvas.height/2;
+const radius=canvas.width/2-18;
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+if(names.length===0){
+ctx.beginPath();
+ctx.arc(cx,cy,radius,0,Math.PI*2);
+ctx.fillStyle="#18181b";
+ctx.fill();
+
+ctx.fillStyle="#fff";
+ctx.font="bold 30px Segoe UI";
+ctx.textAlign="center";
+ctx.fillText("Adicione nomes",cx,cy);
+return;
+}
+
+const slice=Math.PI*2/names.length;
+
+names.forEach((name,index)=>{
+const start=index*slice+currentRotation;
+const end=start+slice;
+
+ctx.beginPath();
+ctx.moveTo(cx,cy);
+ctx.arc(cx,cy,radius,start,end);
+ctx.closePath();
+
+ctx.fillStyle=colors[index%colors.length];
+ctx.fill();
+
+ctx.strokeStyle="rgba(255,255,255,.42)";
+ctx.lineWidth=3;
+ctx.stroke();
+
+ctx.save();
+ctx.translate(cx,cy);
+ctx.rotate(start+slice/2);
+ctx.textAlign="right";
+ctx.fillStyle="#fff";
+ctx.font="bold 22px Segoe UI";
+ctx.shadowColor="#000";
+ctx.shadowBlur=5;
+ctx.fillText(name,radius-25,8);
+ctx.restore();
+});
+}
+
+function spinWheel(){
+if(spinning)return;
+
+if(names.length<2){
+alert("Adicione pelo menos 2 nomes.");
+return;
+}
+
+hideCard();
+spinning=true;
+casinoSound();
+
+const spins=Math.random()*5+7;
+const finalAngle=Math.random()*Math.PI*2;
+const totalRotation=spins*Math.PI*2+finalAngle;
+
+const startRotation=currentRotation;
+const duration=5200;
+const startTime=performance.now();
+
+function animate(time){
+const elapsed=time-startTime;
+const progress=Math.min(elapsed/duration,1);
+const easeOut=1-Math.pow(1-progress,4);
+
+currentRotation=startRotation+totalRotation*easeOut;
+drawWheel();
+
+if(progress<1){
+requestAnimationFrame(animate);
+}else{
+spinning=false;
+selectWinner();
+}
+}
+
+requestAnimationFrame(animate);
+}
+
+function selectWinner(){
+const normalizedRotation=currentRotation%(Math.PI*2);
+const slice=Math.PI*2/names.length;
+
+const pointerAngle=(Math.PI*1.5-normalizedRotation+Math.PI*2)%(Math.PI*2);
+const winnerIndex=Math.floor(pointerAngle/slice);
+
+const winner=names[winnerIndex];
+const drink=drinks[Math.floor(Math.random()*drinks.length)];
+const card=eventCards[Math.floor(Math.random()*eventCards.length)];
+
+totalRounds++;
+ranking[winner]=(ranking[winner]||0)+1;
+drinkStats[drink]=(drinkStats[drink]||0)+1;
+
+result.innerHTML=`
+<div class="bottle"></div>
+<h2> Sorteado da rodada</h2>
+<div class="winner">${winner}</div>
+<div class="drink"> ${drink}</div>
+<p>Agora é sua vez!</p>
+`;
+
+history.unshift(`${winner} → ${drink} → ${card.title}`);
+
+updateHistory();
+updateRanking();
+updateStats(card);
+showEventCard(card);
+applyCard(card,winner,winnerIndex);
+
+createConfetti();
+createFireworks();
+
+if(removeAfterDrink.checked){
+names.splice(winnerIndex,1);
+updateNameList();
+drawWheel();
+}
+
+saveGame();
+
+if(infiniteMode.checked&&names.length>=2&&card.action!=="spinAgain"){
+setTimeout(()=>{
+spinWheel();
+},3500);
+}
+}
+
+function showEventCard(card){
+const element=document.getElementById("eventCard");
+const back=document.getElementById("eventBack");
+
+document.getElementById("cardIcon").innerHTML=card.icon;
+document.getElementById("cardTitle").innerHTML=card.title;
+document.getElementById("cardText").innerHTML=card.text;
+
+back.style.background=`linear-gradient(135deg,${card.color},#111827)`;
+back.style.boxShadow=`0 0 40px ${card.color}`;
+
+element.classList.remove("hidden");
+element.classList.remove("flip");
+
+setTimeout(()=>{
+element.classList.add("flip");
+},350);
+}
+
+function hideCard(){
+const element=document.getElementById("eventCard");
+element.classList.add("hidden");
+element.classList.remove("flip");
+}
+
+function applyCard(card,winner,winnerIndex){
+let extra="";
+
+if(card.action==="double"){
+extra=" O escolhido bebe o dobro.";
+shakeScreen();
+}
+
+if(card.action==="escape"){
+extra=" O escolhido escapou dessa rodada.";
+}
+
+if(card.action==="choose"){
+extra=" O escolhido pode escolher outra pessoa para beber.";
+}
+
+if(card.action==="everyone"){
+extra="Todo mundo bebe junto.";
+}
+
+if(card.action==="right"){
+const rightPerson=names[(winnerIndex+1)%names.length];
+extra=` ${winner} e ${rightPerson} bebem juntos.`;
+}
+
+if(card.action==="gift"){
+extra=" O escolhido distribui duas doses para quem quiser.";
+}
+
+if(card.action==="swap"){
+extra=" O escolhido troca sua bebida com alguém.";
+}
+
+if(card.action==="spinAgain"){
+extra=" A roleta vai girar novamente.";
+setTimeout(()=>{
+if(names.length>=2){
+spinWheel();
+}
+},3500);
+}
+
+if(card.action==="king"){
+extra=" Todos fazem um brinde e bebem juntos.";
+}
+
+if(card.action==="death"){
+extra=" Três doses. Use com moderação.";
+shakeScreen();
+}
+
+if(card.action==="dice"){
+const dice=Math.floor(Math.random()*6)+1;
+extra=` Resultado do dado: ${dice}. ${dice===6?"Você escapou!":"Não foi dessa vez."}`;
+}
+
+if(card.action==="friend"){
+extra=" O escolhido escolhe um parceiro para beber junto.";
+}
+
+result.innerHTML+=`
+<div style="
+margin-top:18px;
+padding:16px;
+border-radius:18px;
+background:linear-gradient(135deg,${card.color},#111827);
+box-shadow:0 0 25px ${card.color};
+animation:bottlePop .8s ease;
+">
+<h2>${card.icon} ${card.title}</h2>
+<p style="font-size:18px;margin-top:8px;">${extra}</p>
+</div>
+`;
+}
+
+function updateHistory(){
+historyList.innerHTML="";
+
+if(history.length===0){
+historyList.innerHTML=`<p class="empty">Nenhum sorteio realizado.</p>`;
+return;
+}
+
+history.forEach((item,index)=>{
+const div=document.createElement("div");
+div.className="history-item";
+div.innerHTML=`<span>${index+1}. ${item}</span>`;
+historyList.appendChild(div);
+});
+}
+
+function updateRanking(){
+rankingList.innerHTML="";
+
+const sorted=Object.entries(ranking).sort((a,b)=>b[1]-a[1]);
+
+if(sorted.length===0){
+rankingList.innerHTML=`<p class="empty">Nenhum ranking ainda.</p>`;
+return;
+}
+
+sorted.forEach(([name,count],index)=>{
+const medal=index===0?"":index===1?"":index===2?"":"";
+
+const div=document.createElement("div");
+div.className="ranking-item";
+
+div.innerHTML=`
+<span>${medal} ${name}</span>
+<strong>${count}x</strong>
+`;
+
+rankingList.appendChild(div);
+});
+}
+
+function updateStats(card=null){
+totalRoundsEl.textContent=totalRounds;
+
+const topPerson=Object.entries(ranking).sort((a,b)=>b[1]-a[1])[0];
+topPersonEl.textContent=topPerson?topPerson[0]:"-";
+
+const topDrink=Object.entries(drinkStats).sort((a,b)=>b[1]-a[1])[0];
+topDrinkEl.textContent=topDrink?topDrink[0]:"-";
+
+if(card){
+lastCardEl.textContent=card.title;
+}
+}
+
+function casinoSound(){
+const audioContext=new AudioContext();
+
+for(let i=0;i<18;i++){
+const osc=audioContext.createOscillator();
+const gain=audioContext.createGain();
+
+osc.connect(gain);
+gain.connect(audioContext.destination);
+
+osc.frequency.value=250+i*45;
+gain.gain.value=.04;
+
+osc.start(audioContext.currentTime+i*.07);
+osc.stop(audioContext.currentTime+i*.07+.05);
+}
+}
+
+function createConfetti(){
+const confettiColors=["#8b5cf6","#06b6d4","#f97316","#22c55e","#facc15","#ec4899"];
+
+for(let i=0;i<100;i++){
+const confetti=document.createElement("div");
+confetti.className="confetti";
+
+confetti.style.left=Math.random()*100+"vw";
+confetti.style.background=confettiColors[Math.floor(Math.random()*confettiColors.length)];
+confetti.style.width=Math.random()*8+6+"px";
+confetti.style.height=Math.random()*8+6+"px";
+confetti.style.animationDelay=Math.random()*.4+"s";
+
+document.body.appendChild(confetti);
+
+setTimeout(()=>{
+confetti.remove();
+},3500);
+}
+}
+
+function createFireworks(){
+const fwColors=["#f97316","#22d3ee","#a855f7","#facc15","#22c55e"];
+
+for(let i=0;i<5;i++){
+const originX=Math.random()*window.innerWidth;
+const originY=Math.random()*window.innerHeight*.5;
+
+for(let j=0;j<35;j++){
+const firework=document.createElement("div");
+firework.className="firework";
+
+firework.style.left=originX+"px";
+firework.style.top=originY+"px";
+firework.style.background=fwColors[Math.floor(Math.random()*fwColors.length)];
+
+const angle=Math.random()*Math.PI*2;
+const distance=Math.random()*150+50;
+
+firework.style.setProperty("--x",Math.cos(angle)*distance+"px");
+firework.style.setProperty("--y",Math.sin(angle)*distance+"px");
+
+document.body.appendChild(firework);
+
+setTimeout(()=>{
+firework.remove();
+},1000);
+}
+}
+}
+
+function shakeScreen(){
+document.body.classList.add("screen-shake");
+
+setTimeout(()=>{
+document.body.classList.remove("screen-shake");
+},400);
+}
+
+function resetGame(){
+if(!confirm("Tem certeza que deseja resetar o jogo?"))return;
+
+names=[];
+history=[];
+ranking={};
+drinkStats={};
+totalRounds=0;
+currentRotation=0;
+
+result.innerHTML=`
+<h2>Resultado</h2>
+<p>Aguardando o primeiro giro...</p>
+`;
+
+hideCard();
+updateNameList();
+updateHistory();
+updateRanking();
+updateStats();
+drawWheel();
+saveGame();
+}
+
+function saveGame(){
+const data={
+names,
+history,
+ranking,
+drinkStats,
+totalRounds,
+currentRotation
+};
+
+localStorage.setItem("roletaBebidaGame",JSON.stringify(data));
+}
+
+function loadGame(){
+const saved=localStorage.getItem("roletaBebidaGame");
+
+if(!saved){
+drawWheel();
+return;
+}
+
+try{
+const data=JSON.parse(saved);
+
+names=data.names||[];
+history=data.history||[];
+ranking=data.ranking||{};
+drinkStats=data.drinkStats||{};
+totalRounds=data.totalRounds||0;
+currentRotation=data.currentRotation||0;
+
+updateNameList();
+updateHistory();
+updateRanking();
+updateStats();
+drawWheel();
+}catch(e){
+drawWheel();
+}
+}
+
+loadGame();
+</script>
+
+</body>
+</html>
